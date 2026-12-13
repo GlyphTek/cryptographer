@@ -3148,6 +3148,7 @@
     const caseStart = addCase(runs);
     let current = 0;
     let runsLevel = 0;
+    let outputRenders = 0;
     let loadingRun = false;
 
     const runsDrawer = document.getElementById("runs-drawer");
@@ -3196,6 +3197,7 @@
 
     // Everything that reflects the current run but is not being typed into.
     function renderOutputs() {
+      outputRenders++;
       const row = runs[current];
       Object.assign(document.body.dataset, { f: row[2], l: row[3], s: row[10] });
       const reading =
@@ -3688,6 +3690,15 @@
     selectRun(caseStart ?? 0);
     if (savedLite() === "1") setLite(true);
     window.addEventListener("load", openFromLink);
+
+    // The cluster opens in the colours of the latest sealed run, until a run is picked or changed here.
+    const rendersAtStart = outputRenders;
+    loadCrypt().then(() => {
+      const latest = sealed && merged(sealed, waiting()).pop();
+      if (latest && outputRenders === rendersAtStart) {
+        Object.assign(document.body.dataset, { f: latest.row[2], l: latest.row[3], s: latest.row[10] });
+      }
+    });
 
     // Landing: hold the title in the middle of the screen until the dagger is pressed.
     const headerEl = document.querySelector("header");
