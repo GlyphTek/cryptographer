@@ -1701,6 +1701,16 @@
       }
     }
 
+    /* with one tab open, its neighbours step back */
+    .tabs:has(.tab[aria-expanded="true"]) .tab:not([aria-expanded="true"]) {
+      opacity: 0.35;
+    }
+
+    .tabs:has(.tab[aria-expanded="true"]) .tab:not([aria-expanded="true"]):hover,
+    .tabs:has(.tab[aria-expanded="true"]) .tab:not([aria-expanded="true"]):focus-visible {
+      opacity: 0.8;
+    }
+
   </style>
 </head>
 <body class="space-bg landing">
@@ -2613,7 +2623,12 @@
         document.getElementById("panel-glyphs").hidden = name !== "glyphs";
       }
       document.querySelectorAll("#drawer button.tab").forEach((tab) => {
-        tab.setAttribute("aria-expanded", String(tab.dataset.panel === name));
+        const on = tab.dataset.panel === name;
+        tab.setAttribute("aria-expanded", String(on));
+        // hold the tab's size so its neighbours don't jump when the word changes
+        tab.dataset.label = tab.dataset.label || tab.textContent.trim();
+        if (tab.offsetHeight) tab.style.minHeight = tab.style.minHeight || `${tab.offsetHeight}px`;
+        tab.textContent = on ? "Close" : tab.dataset.label;
       });
     }
 
@@ -2867,6 +2882,9 @@
       level = Number(level);
       if (level && !roomForBoth.matches) showPanel(null);
       if (level === 2) showPanel(null);
+      [runsTab, cryptTab].forEach((tab) => {
+        if (tab.offsetHeight) tab.style.minHeight = tab.style.minHeight || `${tab.offsetHeight}px`;
+      });
       runsDrawer.classList.remove("crypt");
       cryptTab.setAttribute("aria-expanded", "false");
       cryptTab.textContent = "Crypt";
