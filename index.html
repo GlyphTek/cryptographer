@@ -2065,6 +2065,10 @@
       color: var(--muted);
     }
 
+    .crypt-view .crypt-page {
+      margin-bottom: -10px;
+    }
+
     .crypt-view .crypt-join {
       max-width: 620px;
       margin: 18px auto 0;
@@ -2194,6 +2198,7 @@
         </div>
         <p class="crypt-note" id="crypt-waiting" hidden></p>
         <div id="crypt-list" aria-live="polite"></div>
+        <a class="crypt-join crypt-page" href="crypt.html">Open as a page ↗</a>
         <a class="crypt-join" href="https://www.facebook.com/groups/1474958244705894" target="_blank" rel="noopener">Analyse with the Cryptors on Facebook ↗</a>
       </div>
       <div class="runs-form">
@@ -3480,7 +3485,7 @@
         window.print();
       } else if (d.copy !== undefined) {
         const base = location.protocol === "file:" ? "https://glyphtek.github.io/cryptographer/" : location.origin + location.pathname;
-        const link = `${base}#crypt-${+d.copy + 1}`;
+        const link = `${base.replace(/index\.html$/, "")}crypt.html#crypt-${+d.copy + 1}`;
         try { await navigator.clipboard.writeText(link); button.textContent = "Link copied"; }
         catch (err) { button.textContent = link; }
       }
