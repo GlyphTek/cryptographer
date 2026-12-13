@@ -1,4 +1,33 @@
 {
   "crypt": 1,
-  "runs": []
+  "runs": [
+    {
+      "sealed": "14/12/2026",
+      "row": [
+        "6",
+        "11/12/2026",
+        "High",
+        "Higher",
+        "1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Persistent",
+        "Physical stores open, In-store checkout, Earning rewards points",
+        "Online shopping, App access, Customer database security, Normal distribution, Full shelves in some areas",
+        ""
+      ],
+      "report": {
+        "from": "Digital retail",
+        "to": "Operational continuity",
+        "observation": "In early December 2026, Woolworths was hit by two cyber attacks in under a week. The first breached records of about 14 million people. Online shopping and the app went down, a Victorian distribution centre moved to manual processes, and by 11 December there were gaps on shelves in parts of Australia. Stores stayed open.",
+        "consequence": "The losses gathered in the layers that depend on connected systems: online ordering, the app, stored customer data and the flow of stock. The physical layer kept working at reduced strength, with doors open and checkouts running. Recovery was partial as at 12 December: rewards dollars and discounts could be redeemed at checkout again, while the website and app remained down.",
+        "finding": "The digital layer failed while the physical operating structure persisted.",
+        "line": "The crossing revealed that customer access channels were vulnerable while the underlying retail infrastructure remained functional.",
+        "sources": "https://www.abc.net.au/news/2026-12-09/woolworths-australia-post-data-breach-asx-markets-live-updates/107477420\nhttps://www.aljazeera.com/amp/news/2026/12/9/cyberattacks-hit-australias-top-grocer-as-ai-enabled-hacks-mount\nhttps://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496\nhttps://tickernews.co/woolworths-begins-restoring-services-after-cyber-attack/"
+      }
+    }
+  ]
 }

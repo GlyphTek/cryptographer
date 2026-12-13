@@ -1798,6 +1798,32 @@
       text-underline-offset: 4px;
     }
 
+    #seal-report label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #seal-report input,
+    #seal-report textarea {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: #020a0c;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .crypt-finding {
+      font-size: 14px !important;
+      color: #d9ffff;
+    }
+
   </style>
 </head>
 <body class="space-bg landing">
@@ -1959,11 +1985,21 @@
 
   <dialog class="share" id="seal-dialog" aria-labelledby="seal-title">
     <div class="dialog-head"><h2 id="seal-title">Seal to Crypt</h2><button type="button" data-close>Close</button></div>
+    <div id="seal-report">
+      <p>This is what readers will see. Survived, Lost and the dials come from the run.</p>
+      <label>Crossing: from<input data-report="from" placeholder="Digital retail" /></label>
+      <label>Crossing: to<input data-report="to" placeholder="Operational continuity" /></label>
+      <label>Observation: what happened (one paragraph)<textarea data-report="observation" rows="4"></textarea></label>
+      <label>Consequence space: what it revealed (one paragraph)<textarea data-report="consequence" rows="4"></textarea></label>
+      <label>Finding: the core insight<textarea data-report="finding" rows="2"></textarea></label>
+      <label>Crypt: one sentence for the crossing<textarea data-report="line" rows="2"></textarea></label>
+      <label>Sources: one link per line<textarea data-report="sources" rows="2"></textarea></label>
+    </div>
     <p id="seal-summary" aria-live="polite"></p>
     <ol id="seal-steps">
       <li>Press the button to download <strong>crypt.json</strong>.</li>
       <li>Upload it to GitHub, into the same place as <strong>index.html</strong>, replacing the old one. Keep the name exactly <strong>crypt.json</strong>.</li>
-      <li>Give it a few minutes. Everyone then sees the run in the Crypt.</li>
+      <li>Give it a few minutes. Everyone then sees the report on the Crypt page.</li>
     </ol>
     <div class="run-actions"><button type="button" id="seal-download">Download crypt.json</button><button type="button" id="seal-forget" hidden>Forget waiting runs</button></div>
   </dialog>
@@ -3018,16 +3054,31 @@
     let sealed = null; // null means the file could not be read
     let toSeal = null;
 
-    const sameRun = (a, b) => a.row.join("\u001f") === b.row.join("\u001f");
+    // same run = identical readings, or the same run number on the same date
+    const sameRow = (a, b) => a.row.join("\u001f") === b.row.join("\u001f");
+    const sameRun = (a, b) => sameRow(a, b) || (!!a.row[1] && a.row[0] === b.row[0] && a.row[1] === b.row[1]);
+    const REPORT_KEYS = ["from", "to", "observation", "consequence", "finding", "line", "sources"];
+    const cleanReport = (r) => Object.fromEntries(REPORT_KEYS.map((k) => [k, String((r && r[k]) || "").trim().slice(0, 4000)]));
+    const sameEntry = (a, b) => sameRow(a, b) && REPORT_KEYS.every((k) => a.report[k] === b.report[k]);
+    // an edited report keeps its place, so Crypt numbers never shift
+    function merged(base, extra) {
+      const list = [...base];
+      extra.forEach((w) => {
+        const i = list.findIndex((e) => sameRun(e, w));
+        if (i < 0) list.push(w);
+        else list[i] = w;
+      });
+      return list;
+    }
     function cleanEntries(list) {
       return list.filter((e) => e && Array.isArray(e.row))
-        .map((e) => ({ sealed: String(e.sealed || ""), row: COLS.map((_, i) => String(e.row[i] ?? "")) }));
+        .map((e) => ({ sealed: String(e.sealed || ""), row: COLS.map((_, i) => String(e.row[i] ?? "")), report: cleanReport(e.report) }));
     }
     function waiting() {
       let list = [];
       try { list = cleanEntries(JSON.parse(localStorage.getItem(PENDING)) || []); } catch (e) {}
       // anything already on the live site is no longer waiting
-      return sealed ? list.filter((w) => !sealed.some((e) => sameRun(e, w))) : list;
+      return sealed ? list.filter((w) => !sealed.some((e) => sameEntry(e, w))) : list;
     }
 
     async function loadCrypt() {
@@ -3063,12 +3114,12 @@
         list.innerHTML = `<p class="crypt-note">${sealed ? "No sealed runs yet." : "No sealed runs to show here. The Crypt fills from the live site."}</p>`;
         return;
       }
-      list.innerHTML = [...sealed].reverse().map(({ sealed: date, row }) =>
-        `<article class="crypt-entry"><h3>Run ${escapeHtml(row[0])} · sealed ${escapeHtml(date)}</h3>` +
-        `<p class="mono">F ${escapeHtml(row[2])} · L ${escapeHtml(row[3])} · Structure ${escapeHtml(row[10] || "—")}<br>` +
-        `n ${escapeHtml(row[4] || "—")} · κ ${escapeHtml(row[5] || "—")} · Outcome ${escapeHtml(row[7])} · C ${escapeHtml(sealedContrast(row))}</p>` +
+      list.innerHTML = sealed.map(({ sealed: date, row, report }, i) =>
+        `<article class="crypt-entry"><h3>Crypt #${String(i + 1).padStart(3, "0")} · ${escapeHtml(date)}</h3>` +
+        (report.from || report.to ? `<p>${escapeHtml(report.from)} → ${escapeHtml(report.to)}</p>` : "") +
+        (report.finding ? `<p class="crypt-finding">${escapeHtml(report.finding)}</p>` : "") +
         `<div class="outcomes">` + group("Survived", splitList(row[11]), "survived") + group("Lost", splitList(row[12]), "lost") + `</div>` +
-        (row[13].trim() ? `<p>${escapeHtml(row[13])}</p>` : "") + `</article>`).join("");
+        `<a class="crypt-join" href="crypt.html#${i + 1}" target="_blank" rel="noopener">Read the report ↗</a></article>`).reverse().join("");
     }
 
     cryptTab.addEventListener("click", () => {
@@ -3084,26 +3135,51 @@
       loadCrypt();
     });
 
+    const DRAFTS = "tc-report-drafts";
+    const reportFields = [...document.querySelectorAll("[data-report]")];
+    function drafts() {
+      try { return JSON.parse(localStorage.getItem(DRAFTS)) || {}; } catch (e) { return {}; }
+    }
+    function typedReport() {
+      return cleanReport(Object.fromEntries(reportFields.map((el) => [el.dataset.report, el.value])));
+    }
+    // Start from what was typed before, or what is already sealed for this run.
+    function fillReport() {
+      const row = runs[current];
+      const known = drafts()[row[0]] || ([...(sealed || []), ...waiting()].reverse().find((e) => sameRun(e, { row })) || {}).report;
+      const report = cleanReport(known);
+      reportFields.forEach((el) => { el.value = report[el.dataset.report]; });
+    }
+
     function describeSeal() {
       const row = runs[current];
-      const missing = [[row[2], "Intention F"], [row[3], "Load L"], [row[7].trim(), "outcome rate"], [(row[11] + row[12]).trim(), "what survived or was lost"]]
+      const report = typedReport();
+      const missing = [[row[2], "Intention F"], [row[3], "Load L"], [(row[11] + row[12]).trim(), "what survived or was lost"], [report.observation, "an observation"], [report.finding, "a finding"]]
         .filter(([value]) => !value).map(([, name]) => name);
-      const entry = { sealed: new Date().toLocaleDateString("en-GB"), row: [...row] };
+      const entry = { sealed: new Date().toLocaleDateString("en-GB"), row: [...row], report };
+      const all = sealed ? merged(sealed, waiting()) : [];
+      const at = all.findIndex((e) => sameRun(e, entry));
       let problem = "";
-      if (missing.length) problem = `Run ${row[0]} is not finished. It still needs: ${missing.join(", ")}.`;
-      else if (!sealed) problem = "The Crypt file can't be read from here. Open the live site to seal a run.";
-      else if (sealed.some((e) => sameRun(e, entry))) problem = `Run ${row[0]} is already in the Crypt.`;
+      if (!sealed) problem = "The Crypt file can't be read from here. Open the live site to seal a run.";
+      else if (missing.length) problem = `Run ${row[0]} still needs: ${missing.join(", ")}.`;
+      else if (at >= 0 && sameEntry(all[at], entry)) problem = `Run ${row[0]} is already in the Crypt.`;
       const others = waiting().filter((w) => !sameRun(w, entry));
       toSeal = problem ? null : entry;
-      document.getElementById("seal-summary").textContent = problem || `Sealing run ${row[0]}.` +
+      const number = String((at < 0 ? all.length : at) + 1).padStart(3, "0");
+      document.getElementById("seal-summary").textContent = problem || `${at < 0 ? "Sealing" : "Updating"} Crypt #${number} from run ${row[0]}.` +
         (others.length ? ` The file also includes run ${others.map((w) => w.row[0]).join(", ")}, sealed earlier and not yet live.` : "");
       document.getElementById("seal-steps").hidden = !toSeal;
       document.getElementById("seal-download").hidden = !toSeal;
       document.getElementById("seal-forget").hidden = !others.length;
     }
+    reportFields.forEach((el) => el.addEventListener("input", () => {
+      try { localStorage.setItem(DRAFTS, JSON.stringify({ ...drafts(), [runs[current][0]]: typedReport() })); } catch (e) {}
+      describeSeal();
+    }));
 
     document.getElementById("btn-seal").addEventListener("click", async () => {
       await loadCrypt();
+      fillReport();
       describeSeal();
       sealDialog.showModal();
     });
@@ -3116,7 +3192,7 @@
       if (!toSeal || !sealed) return;
       const queue = [...waiting().filter((w) => !sameRun(w, toSeal)), toSeal];
       try { localStorage.setItem(PENDING, JSON.stringify(queue)); } catch (e) {}
-      const file = new Blob([JSON.stringify({ crypt: 1, runs: [...sealed, ...queue] }, null, 2)], { type: "application/json" });
+      const file = new Blob([JSON.stringify({ crypt: 1, runs: merged(sealed, queue) }, null, 2)], { type: "application/json" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(file);
       link.download = "crypt.json";
