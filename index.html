@@ -1745,6 +1745,36 @@
       }
     }
 
+    .crypt-join {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      margin-top: 18px;
+      padding: 6px 12px;
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      font-size: 13px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .crypt-join:hover,
+    .crypt-join:focus-visible {
+      background: rgba(45, 212, 191, 0.14);
+    }
+
+    /* phones: Recognition takes the free slot under Receive rows */
+    .run-actions button.recognition-btn {
+      grid-column: 3;
+      margin: 0;
+      min-height: 0;
+      align-self: stretch;
+      padding: 0 4px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
   </style>
 </head>
 <body class="space-bg landing">
@@ -1818,6 +1848,7 @@
         <p class="crypt-note">Finished runs, sealed for the Cryptors to analyse. Read only.</p>
         <p class="crypt-note" id="crypt-waiting" hidden></p>
         <div id="crypt-list" aria-live="polite"></div>
+        <a class="crypt-join" href="https://www.facebook.com/groups/1474958244705894" target="_blank" rel="noopener">Analyse with the Cryptors on Facebook ↗</a>
       </div>
       <div class="runs-form">
       <h2>Runs</h2>
@@ -2948,6 +2979,17 @@
 
     // ---- the Crypt: sealed runs live in crypt.json beside this page ----
     const cryptTab = document.getElementById("crypt-tab");
+
+    // Recognition sits in the button grid on phones and in the panel's bottom corner on wider screens.
+    const recognitionBtn = document.getElementById("btn-recognition");
+    const actionGrid = document.getElementById("btn-seal").parentElement;
+    const narrowScreen = matchMedia("(max-width: 759px)");
+    function placeRecognition() {
+      if (narrowScreen.matches) actionGrid.append(recognitionBtn);
+      else actionGrid.after(recognitionBtn);
+    }
+    narrowScreen.addEventListener("change", placeRecognition);
+    placeRecognition();
     const sealDialog = document.getElementById("seal-dialog");
     const PENDING = "tc-crypt-pending";
     let sealed = null; // null means the file could not be read
