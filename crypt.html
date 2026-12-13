@@ -417,6 +417,21 @@
       text-align: center;
     }
 
+    .masthead .back {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      font-size: 13px;
+      color: var(--teal);
+    }
+
+    .masthead .back:hover,
+    .masthead .back:focus-visible {
+      border-color: var(--teal);
+    }
+
     .masthead h1 {
       margin: 0 0 4px;
       font: 400 clamp(18px, 6vw, 28px)/1.4 'Michroma', sans-serif;
@@ -469,6 +484,7 @@
       }
 
       body:not(.printing) .report-actions,
+      body:not(.printing) .back,
       body:not(.printing) footer {
         display: none !important;
       }
@@ -478,6 +494,7 @@
 <body>
   <main>
     <header class="masthead">
+      <a class="back" href="./">← Translation Cryptographer</a>
       <h1>Translation Crypt</h1>
       <p>Field reports from Translation Cryptors. What survived the crossing?</p>
     </header>
