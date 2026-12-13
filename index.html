@@ -1732,6 +1732,28 @@
       }
     }
 
+    /* phones: footer rides just under the cube, with Primer first, right below the line */
+    @media (max-width: 759px) {
+      .stage {
+        height: clamp(230px, min(72vw, 40vh), 440px);
+        height: clamp(230px, min(72vw, 40svh), 440px);
+      }
+
+      footer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 0;
+        padding-top: 0;
+      }
+
+      footer button.primer-link {
+        order: -1;
+        margin: 0 0 6px;
+        padding: 8px 20px;
+      }
+    }
+
   </style>
 </head>
 <body class="space-bg landing">
