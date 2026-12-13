@@ -1784,6 +1784,20 @@
       font-size: 12px;
     }
 
+    .brand a {
+      display: inline-block;
+      padding: 4px 6px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .brand a:hover,
+    .brand a:focus-visible {
+      color: var(--teal);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
   </style>
 </head>
 <body class="space-bg landing">
@@ -1806,7 +1820,7 @@
     <p class="run-caption mono" id="run-caption" aria-live="polite"></p>
 
     <footer>
-      <p class="brand">Translation Cryptors</p>
+      <p class="brand"><a href="https://www.facebook.com/groups/1474958244705894" target="_blank" rel="noopener">Translation Cryptors <span aria-hidden="true">↗</span></a></p>
       <p class="copy">© 2026 GlyphTek Projects</p>
       <button type="button" class="primer-link" id="primer-link">Primer</button>
     </footer>
