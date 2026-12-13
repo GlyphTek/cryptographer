@@ -1711,6 +1711,27 @@
       opacity: 0.8;
     }
 
+    /* phones: keep the bottom controls clear of the browser's own bar */
+    @media (max-width: 759px) {
+      body,
+      .wrap {
+        min-height: 100vh;
+        min-height: 100svh; /* the height with the browser bars showing */
+      }
+
+      .wrap {
+        padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .tablet {
+        bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .drawer-body {
+        padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
   </style>
 </head>
 <body class="space-bg landing">
