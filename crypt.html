@@ -329,6 +329,37 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
     }
 
+    .files li {
+      cursor: pointer;
+    }
+
+    .files li:hover {
+      border-color: rgb(var(--tone));
+    }
+
+    .files .report-actions {
+      margin-bottom: 4px;
+    }
+
+    .files li > a {
+      display: block;
+      padding: 11px 4px;
+      border-top: 1px solid var(--line);
+      margin-top: 8px;
+      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+      color: var(--teal);
+    }
+
+    .files li > a ~ a {
+      margin-top: 0;
+    }
+
+    .crypt-view > .crypt-join[hidden] {
+      display: none;
+    }
+
     .files strong {
       display: block;
       margin: 6px 0 4px;
@@ -453,10 +484,45 @@
       scroll-margin-top: 16px;
     }
 
+    /* a scanner bar between one report and the next */
     #crypt-list > .report-actions + .report {
-      margin-top: 40px;
-      padding-top: 40px;
-      border-top: 1px solid var(--line);
+      position: relative;
+      margin-top: 44px;
+      padding-top: 44px;
+    }
+
+    #crypt-list > .report-actions + .report::before,
+    #crypt-list > .report-actions + .report::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      height: 4px;
+      border-radius: 4px;
+    }
+
+    #crypt-list > .report-actions + .report::before {
+      left: 0;
+      width: 100%;
+      background: rgba(255, 40, 30, 0.22);
+    }
+
+    #crypt-list > .report-actions + .report::after {
+      left: 0;
+      width: 28%;
+      background: linear-gradient(90deg, transparent, #ff2a1f 35%, #ffd0c8 50%, #ff2a1f 65%, transparent);
+      box-shadow: 0 0 14px 3px rgba(255, 42, 31, 0.55);
+      animation: scanner 1.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes scanner {
+      to { left: 72%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #crypt-list > .report-actions + .report::after {
+        left: 36%;
+        animation: none;
+      }
     }
 
     footer {
@@ -485,6 +551,8 @@
 
       body:not(.printing) .report-actions,
       body:not(.printing) .back,
+      body:not(.printing) .report::before,
+      body:not(.printing) .report::after,
       body:not(.printing) footer {
         display: none !important;
       }
