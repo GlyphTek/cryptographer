@@ -3271,20 +3271,29 @@
     let runs = loadRows();
     const SYNC_KEY = "tc-crypt-added";
     function addSealed(entries) {
-      let done;
-      try { done = JSON.parse(localStorage.getItem(SYNC_KEY)) || []; } catch (e) { done = []; }
+      let done; // what was last copied in for each sealed run
+      try { done = JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { done = {}; }
+      if (Array.isArray(done)) done = Object.fromEntries(done.map((id) => [id, ""]));
       const open = runs[current];
       let changed = false;
       entries.forEach(({ row }) => {
         const id = row[0] + " " + row[1];
-        if (done.includes(id)) return; // added before; if deleted since, it stays deleted
-        done.push(id);
-        if (runs.some((r) => r[0] === row[0] && r[1] === row[1])) return;
-        const blank = runs.findIndex((r) => r[0] === row[0] && r.every((v, i) => i === 0 || i === 2 || i === 3 || !v.trim()));
-        if (blank < 0 && runs.some((r) => r[0] === row[0])) return; // never crowd out someone's own run
-        if (blank >= 0) runs[blank] = [...row];
-        else runs.push([...row]);
-        changed = true;
+        const copy = JSON.stringify(row);
+        const at = runs.findIndex((r) => r[0] === row[0] && r[1] === row[1]);
+        if (at >= 0) {
+          const mine = JSON.stringify(runs[at]);
+          // only a row nobody here has touched: the built-in case note, or an earlier copy
+          if (mine !== copy && mine !== done[id] && !isCaseRow(runs[at])) return;
+          if (mine !== copy) { runs[at] = [...row]; changed = true; }
+        } else {
+          if (id in done) return; // copied before and since deleted, so it stays deleted
+          const blank = runs.findIndex((r) => r[0] === row[0] && r.every((v, i) => i === 0 || i === 2 || i === 3 || !v.trim()));
+          if (blank < 0 && runs.some((r) => r[0] === row[0])) return; // never crowd out someone's own run
+          if (blank >= 0) runs[blank] = [...row];
+          else runs.push([...row]);
+          changed = true;
+        }
+        done[id] = copy;
       });
       try { localStorage.setItem(SYNC_KEY, JSON.stringify(done)); } catch (e) {}
       if (!changed) return;
