@@ -3281,6 +3281,7 @@
         done.push(id);
         if (runs.some((r) => r[0] === row[0] && r[1] === row[1])) return;
         const blank = runs.findIndex((r) => r[0] === row[0] && r.every((v, i) => i === 0 || i === 2 || i === 3 || !v.trim()));
+        if (blank < 0 && runs.some((r) => r[0] === row[0])) return; // never crowd out someone's own run
         if (blank >= 0) runs[blank] = [...row];
         else runs.push([...row]);
         changed = true;
