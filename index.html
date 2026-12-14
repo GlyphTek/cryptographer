@@ -2062,7 +2062,7 @@
       margin-bottom: 4px;
     }
 
-    .files li > a {
+    .files details > a {
       display: block;
       padding: 11px 4px;
       border-top: 1px solid var(--line);
@@ -2073,7 +2073,7 @@
       color: var(--teal);
     }
 
-    .files li > a ~ a {
+    .files details > a ~ a {
       margin-top: 0;
     }
 
@@ -3534,7 +3534,7 @@
       const card = (i) => {
         const { sealed: date, row, report: r } = sealed[i];
         return `<li style="--tone:${toneOf(row)}"><details><summary><span>${cryptNumber(i)} · ${escapeHtml(date)}</span><strong>${escapeHtml(r.headline || r.finding || "Run " + row[0])}</strong></summary>` +
-          `<small>${escapeHtml(r.from)} → ${escapeHtml(r.to)} · ${splitList(row[11]).length} survived · ${splitList(row[12]).length} lost</small>` +
+          `<small>${r.from || r.to ? `${escapeHtml(r.from)} → ${escapeHtml(r.to)} · ` : ""}${splitList(row[11]).length} survived · ${splitList(row[12]).length} lost</small>` +
           `<div class="report-actions"><button type="button" data-read="${i}">Read</button><button type="button" data-pdf="${i}">PDF</button></div>` +
           `<a href="crypt.html#crypt-${i + 1}">Open as a page ↗</a>` +
           `<a href="https://www.facebook.com/groups/1474958244705894" target="_blank" rel="noopener">Analyse with the Cryptors on Facebook ↗</a></details></li>`;
