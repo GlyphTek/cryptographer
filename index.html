@@ -2054,6 +2054,37 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
     }
 
+    .files li {
+      cursor: pointer;
+    }
+
+    .files li:hover {
+      border-color: rgb(var(--tone));
+    }
+
+    .files .report-actions {
+      margin-bottom: 4px;
+    }
+
+    .files li > a {
+      display: block;
+      padding: 11px 4px;
+      border-top: 1px solid var(--line);
+      margin-top: 8px;
+      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+      color: var(--teal);
+    }
+
+    .files li > a ~ a {
+      margin-top: 0;
+    }
+
+    .crypt-view > .crypt-join[hidden] {
+      display: none;
+    }
+
     .files strong {
       display: block;
       margin: 6px 0 4px;
@@ -3425,6 +3456,8 @@
         return;
       }
       if (shownCrypt === null || shownCrypt >= sealed.length) shownCrypt = sealed.length - 1;
+      document.querySelectorAll("#crypt-view > .crypt-join").forEach((a) => { a.hidden = room === "file"; });
+      document.querySelector("#crypt-view > .crypt-page").href = `crypt.html#crypt-${shownCrypt + 1}`;
       list.innerHTML = room === "file" ? fileRoom() : reportHtml(shownCrypt) +
         `<div class="report-actions"><button type="button" data-pdf="${shownCrypt}">Save as PDF</button><button type="button" data-copy="${shownCrypt}">Copy link</button></div>` +
         (sealed.length > 1 ? `<div class="report-actions"><button type="button" data-read="${shownCrypt - 1}"${shownCrypt ? "" : " disabled"}>← Earlier</button><button type="button" data-read="${shownCrypt + 1}"${shownCrypt < sealed.length - 1 ? "" : " disabled"}>Later →</button></div>` : "");
@@ -3461,7 +3494,9 @@
         sealed.map(({ sealed: date, row, report: r }, i) =>
           `<li style="--tone:${toneOf(row)}"><span>${cryptNumber(i)} · ${escapeHtml(date)}</span><strong>${escapeHtml(r.headline || r.finding || "Run " + row[0])}</strong>` +
           `<small>${escapeHtml(r.from)} → ${escapeHtml(r.to)} · ${splitList(row[11]).length} survived · ${splitList(row[12]).length} lost</small>` +
-          `<div class="report-actions"><button type="button" data-read="${i}">Read</button><button type="button" data-pdf="${i}">PDF</button></div></li>`).reverse().join("") + `</ul>`;
+          `<div class="report-actions"><button type="button" data-read="${i}">Read</button><button type="button" data-pdf="${i}">PDF</button></div>` +
+          `<a href="crypt.html#crypt-${i + 1}">Open as a page ↗</a>` +
+          `<a href="https://www.facebook.com/groups/1474958244705894" target="_blank" rel="noopener">Analyse with the Cryptors on Facebook ↗</a></li>`).reverse().join("") + `</ul>`;
     }
 
     function setRoom(name) {
@@ -3476,6 +3511,8 @@
     window.addEventListener("afterprint", () => { document.body.classList.remove("printing"); printSheet.innerHTML = ""; });
 
     document.getElementById("crypt-view").addEventListener("click", async (e) => {
+      const card = e.target.closest(".files li");
+      if (card && !e.target.closest("button, a")) { shownCrypt = +card.querySelector("[data-read]").dataset.read; setRoom("report"); return; }
       const button = e.target.closest("button");
       if (!button) return;
       const d = button.dataset;
