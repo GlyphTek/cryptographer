@@ -29,6 +29,35 @@
         "line": "The crossing revealed that customer access channels were vulnerable while the underlying retail infrastructure remained functional.",
         "sources": "https://www.abc.net.au/news/2026-12-09/woolworths-australia-post-data-breach-asx-markets-live-updates/107477420\nhttps://www.aljazeera.com/amp/news/2026/12/9/cyberattacks-hit-australias-top-grocer-as-ai-enabled-hacks-mount\nhttps://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496\nhttps://tickernews.co/woolworths-begins-restoring-services-after-cyber-attack/"
       }
+    },
+    {
+      "sealed": "14/12/2026",
+      "row": [
+        "7",
+        "14/12/2026",
+        "High",
+        "Higher",
+        "1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Persistent",
+        "Physical stores trading, In-store checkout, Distribution centres open, Earning points in store, Rewards dollars back in store",
+        "Online shopping, Website and app, Rewards app, Customer database security, Normal distribution, Full shelves in some areas, About A$180m in sales",
+        "Second reading. Online still offline. Rewards dollars restored in store."
+      ],
+      "report": {
+        "headline": "Rewards are back at the checkout. Online is still dark.",
+        "from": "",
+        "to": "",
+        "observation": "By 14 December online shopping was still offline, with no timeline for its return. Stores kept trading, but distribution and store operations were disrupted in Australia and New Zealand.[1] Rewards dollars could again be used in store, while the app and website stayed down.[2] Woolworths put lost sales at about A$180 million.[3]",
+        "consequence": "The longer online stays down into Christmas, the more pressure falls on stores and manual processes. Services may return one at a time, starting in store.",
+        "finding": "The first return came where the structure had held: at the checkout.",
+        "line": "Recovery began inside what survived.",
+        "sources": "https://www.1news.co.nz/2026/12/14/cyberattack-cost-woolworths-218-million-in-lost-sales/\nhttps://itwire.com/business-it-news/security/woolworths-has-issued-a-new-statement-as-rewards-dollars-return-to-the-checkout-and-the-app-stays-dark\nhttps://www.abc.net.au/news/2026-12-14/asx-markets-business-live-news/107494624"
+      }
     }
   ]
 }
