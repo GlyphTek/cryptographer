@@ -478,18 +478,76 @@
     }
 
     .run-picker {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      position: relative;
     }
 
-    .run-picker button,
     .run-actions button,
     dialog button {
       min-height: 36px;
       padding: 0 12px;
       border-radius: 0;
       font-size: 12px;
+    }
+
+    .run-picker button {
+      min-height: 0;
+      padding: 0;
+      border-radius: 0;
+      font-size: 12px;
+    }
+
+    .run-drop summary {
+      margin-right: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      list-style: none;
+      font-size: 13px;
+    }
+
+    .run-drop summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .run-drop summary::after {
+      content: "▾";
+      color: var(--teal);
+    }
+
+    .run-drop[open] summary::after {
+      content: "▴";
+    }
+
+    /* six across, three rows in view */
+    .run-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: 40px;
+      scroll-snap-type: y mandatory;
+      gap: 4px;
+      max-height: 128px;
+      margin-top: 6px;
+      padding-right: 4px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--teal) rgba(0, 0, 0, 0.35);
+    }
+
+    #btn-add {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 64px;
+      height: 40px;
+    }
+
+    .run-grid button {
+      scroll-snap-align: start;
     }
 
     .run-picker button[aria-pressed="true"] {
@@ -3211,6 +3269,44 @@
     }
 
     let runs = loadRows();
+    const SYNC_KEY = "tc-crypt-added";
+    function addSealed(entries) {
+      let done;
+      try { done = JSON.parse(localStorage.getItem(SYNC_KEY)) || []; } catch (e) { done = []; }
+      const open = runs[current];
+      let changed = false;
+      entries.forEach(({ row }) => {
+        const id = row[0] + " " + row[1];
+        if (done.includes(id)) return; // added before; if deleted since, it stays deleted
+        done.push(id);
+        if (runs.some((r) => r[0] === row[0] && r[1] === row[1])) return;
+        const blank = runs.findIndex((r) => r[0] === row[0] && r.every((v, i) => i === 0 || i === 2 || i === 3 || !v.trim()));
+        if (blank >= 0) runs[blank] = [...row];
+        else runs.push([...row]);
+        changed = true;
+      });
+      try { localStorage.setItem(SYNC_KEY, JSON.stringify(done)); } catch (e) {}
+      if (!changed) return;
+      runs.sort((a, b) => (Number(a[0]) || 0) - (Number(b[0]) || 0));
+      saveRuns();
+      refreshRuns(open && open[0]);
+    }
+    // redraw after the rows change underneath, staying on the same run number
+    function refreshRuns(number) {
+      const renders = outputRenders; // a redraw is not the reader picking a run
+      const at = runs.findIndex((r) => r[0] === number);
+      current = at >= 0 ? at : Math.min(current, runs.length - 1);
+      renderPicker();
+      selectRun(current);
+      if (runsLevel === 2) renderTable();
+      outputRenders = renders;
+    }
+    window.addEventListener("storage", (e) => {
+      if (e.key !== STORE_KEY) return;
+      const number = runs[current] && runs[current][0];
+      runs = loadRows();
+      refreshRuns(number);
+    });
     const caseStart = addCase(runs);
     let current = 0;
     let runsLevel = 0;
@@ -3287,6 +3383,8 @@
       document.getElementById("run-picker").querySelectorAll("button[data-run]").forEach((b) => {
         b.setAttribute("aria-pressed", String(+b.dataset.run === current));
       });
+      const summary = document.querySelector("#run-picker summary");
+      if (summary) summary.textContent = `Run ${row[0]} of ${runs.length}`;
     }
 
     function setValue(col, value) {
@@ -3325,10 +3423,20 @@
       renderOutputs();
     }
 
+    function showSelectedRun() {
+      const grid = document.querySelector("#run-picker .run-grid");
+      const chosen = grid && grid.querySelector('[aria-pressed="true"]');
+      if (chosen) grid.scrollTop = chosen.offsetTop - grid.offsetTop - grid.clientHeight / 2 + chosen.offsetHeight / 2;
+    }
+
     function renderPicker() {
-      document.getElementById("run-picker").innerHTML =
+      const picker = document.getElementById("run-picker");
+      const wasOpen = Boolean(picker.querySelector("details[open]"));
+      picker.innerHTML =
+        `<details class="run-drop"${wasOpen ? " open" : ""}><summary></summary><div class="run-grid">` +
         runs.map((r, i) => `<button type="button" data-run="${i}">${escapeHtml(r[0] || i + 1)}</button>`).join("") +
-        `<button type="button" id="btn-add">+ Add</button>`;
+        `</div></details><button type="button" id="btn-add">+ Add</button>`;
+      picker.querySelector("details").addEventListener("toggle", showSelectedRun);
     }
 
     document.getElementById("run-picker").addEventListener("click", (e) => {
@@ -3342,6 +3450,7 @@
         document.querySelectorAll(".run-fold").forEach((fold) => { fold.open = true; });
       } else {
         selectRun(+button.dataset.run);
+        button.closest("details").open = false;
       }
     });
 
@@ -3470,6 +3579,7 @@
         sealed = null;
       }
       renderCrypt();
+      if (sealed) addSealed(sealed);
     }
 
     function sealedContrast(row) {
