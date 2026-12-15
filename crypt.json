@@ -20,6 +20,7 @@
         ""
       ],
       "report": {
+        "thread": "Woolworths cyber attack",
         "headline": "Stores stayed open. Online went down.",
         "from": "Digital retail",
         "to": "Operational continuity",
@@ -49,14 +50,45 @@
         "Second reading. Online still offline. Rewards dollars restored in store."
       ],
       "report": {
+        "thread": "Woolworths cyber attack",
         "headline": "Rewards are back at the checkout. Online is still dark.",
-        "from": "",
-        "to": "",
+        "from": "Digital retail",
+        "to": "Operational continuity",
         "observation": "By 14 December online shopping was still offline, with no timeline for its return. Stores kept trading, but distribution and store operations were disrupted in Australia and New Zealand.[1] Rewards dollars could again be used in store, while the app and website stayed down.[2] Woolworths put lost sales at about A$180 million.[3]",
         "consequence": "The longer online stays down into Christmas, the more pressure falls on stores and manual processes. Services may return one at a time, starting in store.",
         "finding": "The first return came where the structure had held: at the checkout.",
         "line": "Recovery began inside what survived.",
         "sources": "https://www.1news.co.nz/2026/12/14/cyberattack-cost-woolworths-218-million-in-lost-sales/\nhttps://itwire.com/business-it-news/security/woolworths-has-issued-a-new-statement-as-rewards-dollars-return-to-the-checkout-and-the-app-stays-dark\nhttps://www.abc.net.au/news/2026-12-14/asx-markets-business-live-news/107494624"
+      }
+    },
+    {
+      "sealed": "15/12/2026",
+      "row": [
+        "8",
+        "9/10/2026",
+        "High",
+        "Higher",
+        "4",
+        "",
+        "",
+        "1.00",
+        "Moderate",
+        "Mostly stable",
+        "Persistent",
+        "Bargaining matters more than first place, Opportunity as the pivot party, National and Labour still the two largest parties, 27 November results date, bloc arithmetic (31+11+10 = 52)",
+        "Agreement on poll figures (ACT 14% vs 9%), 120-seat baseline (130 with overhang), a clear dominant bloc, forecast certainty (\"vastly more consequential\"), coalition outcome by late November",
+        "Gears Lattice run dated 9 Oct 2026, three panels plus verifier. Verifier: forecast close to true by definition; only the Opportunity threshold test was genuinely testable."
+      ],
+      "report": {
+        "thread": "NZ Election 2026",
+        "headline": "The count is in, the government is not",
+        "from": "Party vote",
+        "to": "Government formation",
+        "observation": "A run dated 9 October said a split vote would make post-election bargaining matter more than who finished first. The official count leaves National, ACT and NZ First on 65 of 130 seats, one short of a majority.",
+        "consequence": "Opportunity, on 7 seats, is the difference between National's bloc and a majority, and the only party either bloc could turn to. As of 15 December, National is still negotiating separately with ACT, NZ First and Opportunity.",
+        "finding": "The forecast held, but it was a cautious one, close to what polls already showed. The Opportunity threshold test was the clearest claim put at risk.",
+        "line": "The votes were counted. The power is still crossing.",
+        "sources": "https://www.electionresults.govt.nz/electionresults_2026/\nhttps://www.farmersweekly.co.nz/politics/national-pursues-separate-deals-in-coalition-talks/\nhttps://gears-lattice.tfmsupport.workers.dev/profileface?user=JV7T9"
       }
     }
   ]
